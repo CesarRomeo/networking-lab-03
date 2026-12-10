@@ -1,0 +1,142 @@
+
+! ==================================================
+! Project: Enterprise VLAN Segmentation
+! Device: S2
+! Model: Cisco Catalyst 2960-24TT
+! IOS Version: 15.0
+! Author: César Romeo
+! ==================================================
+! Sanitized configuration for documentation purposes.
+! Passwords and credential hashes have been removed.
+! ==================================================
+
+! Basic Configuration
+
+hostname S2
+service password-encryption
+no ip domain-lookup
+ip domain-name enterprise.lab
+
+! VLAN Configuration
+
+vlan 10
+ name ADMINISTRATION
+!
+
+vlan 20
+ name ENGINEERING
+!
+
+vlan 30
+ name SALES
+!
+
+vlan 40
+ name GUESTS
+!
+
+vlan 99
+ name MANAGEMENT
+!
+
+vlan 999
+ name NATIVE
+!
+
+! Spanning Tree Protocol
+
+spanning-tree mode pvst
+spanning-tree extend system-id
+
+! Access Ports
+
+interface FastEthernet0/1
+ description Administration - ADM2
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+!
+
+interface FastEthernet0/2
+ description Engineering - ENG2
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+!
+
+interface FastEthernet0/3
+ description Sales - SALES2
+ switchport mode access
+ switchport access vlan 30
+ spanning-tree portfast
+!
+
+interface FastEthernet0/4
+ description Guests - GUEST2
+ switchport mode access
+ switchport access vlan 40
+ spanning-tree portfast
+!
+
+! Disable Unused Interfaces
+
+interface range FastEthernet0/5 - 24
+ description UNUSED PORT
+ shutdown
+!
+
+interface GigabitEthernet0/2
+ description UNUSED PORT
+ shutdown
+!
+
+! IEEE 802.1Q Trunk Port
+
+interface GigabitEthernet0/1
+ description Trunk to S1
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,30,40,99,999
+!
+
+! Disable Default VLAN Management Interface
+
+interface Vlan1
+ no ip address
+ shutdown
+!
+
+! Management VLAN
+
+interface Vlan99
+ description Management Interface
+ ip address 192.168.99.3 255.255.255.0
+ no shutdown
+!
+
+ip default-gateway 192.168.99.1
+
+! SSH Remote Management
+
+! Local administrator credentials omitted.
+! RSA keys generated during initial configuration.
+
+ip ssh version 2
+
+line vty 0 15
+ login local
+ transport input ssh
+!
+
+! Console Access
+
+line con 0
+ logging synchronous
+ login
+!
+
+! Security Banner
+
+banner motd #Unauthorized access is prohibited!#
+
+end
