@@ -1,0 +1,123 @@
+
+! ==================================================
+! Project: Enterprise VLAN Segmentation
+! Device: R1
+! Model: Cisco 2911
+! IOS Version: 15.1
+! Author: César Romeo
+! ==================================================
+! Sanitized configuration for documentation purposes.
+! Passwords and credential hashes have been removed.
+! ==================================================
+
+! Basic Configuration
+
+hostname R1
+service password-encryption
+no ip domain-lookup
+ip domain-name enterprise.lab
+ip cef
+ip classless
+
+! Physical Trunk Interface
+
+interface GigabitEthernet0/0
+ description Trunk to S1
+ no ip address
+ duplex auto
+ speed auto
+ no shutdown
+!
+
+! Router-on-a-Stick Configuration
+
+! VLAN 10 - Administration
+
+interface GigabitEthernet0/0.10
+ description Administration Gateway
+ encapsulation dot1Q 10
+ ip address 192.168.10.1 255.255.255.0
+!
+
+! VLAN 20 - Engineering
+
+interface GigabitEthernet0/0.20
+ description Engineering Gateway
+ encapsulation dot1Q 20
+ ip address 192.168.20.1 255.255.255.0
+!
+
+! VLAN 30 - Sales
+
+interface GigabitEthernet0/0.30
+ description Sales Gateway
+ encapsulation dot1Q 30
+ ip address 192.168.30.1 255.255.255.0
+!
+
+! VLAN 40 - Guests
+
+interface GigabitEthernet0/0.40
+ description Guests Gateway
+ encapsulation dot1Q 40
+ ip address 192.168.40.1 255.255.255.0
+!
+
+! VLAN 99 - Management
+
+interface GigabitEthernet0/0.99
+ description Management Gateway
+ encapsulation dot1Q 99
+ ip address 192.168.99.1 255.255.255.0
+!
+
+! VLAN 999 - Native VLAN
+
+interface GigabitEthernet0/0.999
+ description Native VLAN
+ encapsulation dot1Q 999 native
+ no ip address
+!
+
+! Disable Unused Interfaces
+
+interface GigabitEthernet0/1
+ no ip address
+ shutdown
+!
+
+interface GigabitEthernet0/2
+ no ip address
+ shutdown
+!
+
+interface Vlan1
+ no ip address
+ shutdown
+!
+
+! SSH Remote Management
+
+! Local administrator credentials omitted.
+! Administrator privilege level: 15.
+! RSA keys generated during initial configuration.
+
+ip ssh version 2
+
+line vty 0 15
+ login local
+ transport input ssh
+!
+
+! Console Access
+
+line con 0
+ logging synchronous
+ login
+!
+
+! Security Banner
+
+banner motd #Unauthorized access is prohibited!#
+
+end
